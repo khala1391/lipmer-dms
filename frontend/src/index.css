@@ -1,0 +1,24 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif; }
+#root { min-height: 100vh; }
+.markdown-preview { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 13px; line-height: 1.5; }
+
+/* Rendered markdown (Source-text tab) */
+.markdown-body { font-size: 14px; line-height: 1.65; color: #1f1f1f; }
+.markdown-body h1 { font-size: 22px; margin: 16px 0 8px; }
+.markdown-body h2 { font-size: 19px; margin: 16px 0 8px; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+.markdown-body h3 { font-size: 16px; margin: 14px 0 6px; }
+.markdown-body h4 { font-size: 14px; margin: 12px 0 6px; font-weight: 600; }
+.markdown-body p { margin: 8px 0; }
+.markdown-body ul, .markdown-body ol { padding-left: 24px; margin: 8px 0; }
+.markdown-body li { margin: 3px 0; }
+.markdown-body table { border-collapse: collapse; margin: 12px 0; width: 100%; }
+.markdown-body th, .markdown-body td { border: 1px solid #d9d9d9; padding: 6px 10px; text-align: left; vertical-align: top; }
+.markdown-body th { background: #1f3a93; color: #fff; }
+.markdown-body tr:nth-child(even) td { background: #f5f7fa; }
+.markdown-body blockquote { margin: 10px 0; padding: 6px 14px; border-left: 4px solid #1f3a93; background: #f5f7fa; color: #444; }
+.markdown-body code { background: #f0f0f0; border-radius: 3px; padding: 1px 5px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.markdown-body pre { background: #f6f8fa; border: 1px solid #e8e8e8; border-radius: 6px; padding: 12px; overflow-x: auto; }
+.markdown-body pre code { background: none; padding: 0; }
+.markdown-body input[type="checkbox"] { margin-right: 6px; }
+.markdown-body img { max-width: 100%; }

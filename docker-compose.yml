@@ -1,0 +1,135 @@
+name: lipmer-dms
+
+volumes:
+  postgres_data:
+  redis_data:
+  media_files:
+  static_files:
+
+networks:
+  backend_net:
+  frontend_net:
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: dms_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-lipmer_dms}
+      POSTGRES_USER: ${DB_USER:-lipmer_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-lipmer_dev_password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks: [backend_net]
+    ports: ["5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-lipmer_user} -d ${DB_NAME:-lipmer_dms}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  redis:
+    image: redis:7-alpine
+    container_name: dms_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks: [backend_net]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  backend:
+    build:
+      context: ./backend
+      target: development
+    container_name: dms_backend
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      DB_HOST: db
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      ISO_SOURCE_DIR: /iso_source
+    volumes:
+      - ./backend:/app
+      - media_files:/app/media
+      - static_files:/app/staticfiles
+      # Mount the existing ISO document tree read-only for the importer
+      - ../ISO:/iso_source:ro
+    networks: [backend_net]
+    ports: ["8001:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    command: >
+      sh -c "
+        python manage.py wait_for_db &&
+        python manage.py migrate &&
+        python manage.py seed_data &&
+        python manage.py runserver 0.0.0.0:8000
+      "
+
+  celery:
+    build:
+      context: ./backend
+      target: development
+    container_name: dms_celery
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      DB_HOST: db
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+    volumes:
+      - ./backend:/app
+      - media_files:/app/media
+    networks: [backend_net]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      backend: { condition: service_started }
+    command: celery -A config worker --loglevel=info --concurrency=2
+
+  celery-beat:
+    build:
+      context: ./backend
+      target: development
+    container_name: dms_celery_beat
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      DB_HOST: db
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+    volumes:
+      - ./backend:/app
+    networks: [backend_net]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      backend: { condition: service_started }
+    command: celery -A config beat --loglevel=info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+
+  frontend:
+    build:
+      context: ./frontend
+      target: development
+    container_name: dms_frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE_URL: http://localhost:8001/api
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks: [frontend_net, backend_net]
+    ports: ["3001:3000"]
+    depends_on: [backend]
+    command: npm run dev -- --host 0.0.0.0 --port 3000

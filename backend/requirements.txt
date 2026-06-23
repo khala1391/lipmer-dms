@@ -1,0 +1,41 @@
+# Core
+Django==4.2.16
+djangorestframework==3.14.0
+djangorestframework-simplejwt==5.3.1
+
+# Database
+psycopg2-binary==2.9.9
+
+# CORS
+django-cors-headers==4.3.1
+
+# Filtering
+django-filter==23.5
+
+# Async tasks
+celery==5.3.6
+redis==5.0.1
+django-celery-beat==2.6.0
+
+# Security / Auth
+django-axes==6.4.0
+python-decouple==3.8
+
+# File handling
+Pillow==10.2.0
+
+# DOCX template generation
+python-docx==1.1.2
+mammoth==1.12.0
+
+# PDF generation (report exports)
+reportlab==4.5.1
+# PDF post-processing (watermark stamping on LibreOffice-converted PDFs)
+pypdf==4.3.1
+
+# Dev / Test tools
+pytest==8.0.0
+pytest-django==4.8.0
+pytest-cov==4.1.0
+factory-boy==3.3.0
+Faker==24.0.0
